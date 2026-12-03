@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any, BinaryIO, Iterator, NamedTuple, Optional, Sequence, TypedDict
 
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 
 PROTOCOL_VERSION = 1
 
