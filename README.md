@@ -140,7 +140,7 @@ Python/CLI uses standard Unix sockets on Linux/macOS (CPython does not expose
 AF_UNIX on Windows); Windows clients can use .NET Unix-domain sockets instead.
 
 ```sh
-uv tool install ./rldyour_clipboard-0.2.1-py3-none-any.whl
+uv tool install ./rldyour_clipboard-0.2.4-py3-none-any.whl
 rldyour-clipboard list --favorites
 rldyour-clipboard pin 42
 rldyour-clipboard unpin 42
