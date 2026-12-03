@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/release.yml@9f400b71c978c8c3974863f4dd25331d3d1be79d # v0.6.176
+    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/release.yml@ce059f3ab4818c06a3edbfe1082eca7846cf5c17 # v0.6.183
     permissions:
       actions: read
       contents: write
