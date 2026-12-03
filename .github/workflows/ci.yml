@@ -26,18 +26,16 @@ jobs:
     steps:
       - name: Prepare source checks
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           managed: false
           working-directory: daemon
           fetch-depth: 0
-          rust-version: '1.100.0'
+          toolchains: rust,python,node
           rust-components: rustfmt
-          python-version: '3.15.2'
-          node-version: '26.13.1'
-          tools: shellcheck@0.11.0
+          tools: shellcheck
       - name: Prepare the full-history secret checker
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/release-assets@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/release-assets@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           managed: false
           manifest: scripts/ci-tools.json
@@ -58,7 +56,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Complete source checks
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -72,19 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            uv: '0.13.10'
-            tools: cargo-deny@0.22.1
-          - os: macos-26
-            uv: '0.13.10'
-            tools: ''
-          - os: macos-26-intel
-            uv: '0.13.10'
-            tools: ''
-          - os: windows-2025
-            uv: ''
-            tools: ''
+        os: [ubuntu-24.04, macos-26, macos-26-intel, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -94,15 +80,12 @@ jobs:
       # The documented prepare/complete frame keeps the same SDK/cache/lifecycle implementation.
       - name: Prepare the native job
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           managed: false
           working-directory: daemon
-          rust-version: '1.100.0'
+          toolchains: ${{ runner.os == 'Windows' && 'rust,python' || 'rust,python,uv' }}
           rust-components: rustfmt,clippy
-          python-version: '3.15.2'
-          uv-version: ${{ matrix.uv }}
-          tools: ${{ matrix.tools }}
       - name: Qualify the current platform
         id: project
         shell: bash
@@ -114,7 +97,7 @@ jobs:
           if [ "$EVENT" = pull_request ]; then just test; else just verify-native; fi
       - name: Complete the native job
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -137,14 +120,18 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: ${{ needs.source.outputs.minimum-rust }}
     steps:
-      - name: Prepare the declared minimum compiler
+      - name: Prepare the minimum-compiler job
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           managed: false
           working-directory: daemon
-          rust-version: ${{ needs.source.outputs.minimum-rust }}
-          python-version: '3.15.2'
+          toolchains: python
+      # The daemon promises an older Rust version than the hosted manifest supports.
+      - name: Install the daemon's declared minimum compiler
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: ${{ needs.source.outputs.minimum-rust }}
       - name: Check the declared minimum compiler
         id: project
         run: |
@@ -152,7 +139,7 @@ jobs:
           just check-minimum-rust
       - name: Complete the minimum-compiler check
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@404d519889f75852a85add50a621c088abc8040d # v0.6.192
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -162,6 +149,8 @@ jobs:
           read-token: ${{ steps.setup.outputs.read-token }}
 
   merge-stops:
-    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@440f9dc8fd53e33db181fd1f1ef593202b7749d1 # v0.6.188
+    with:
+      mode: public-hosted
+    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@404d519889f75852a85add50a621c088abc8040d # v0.6.192
     permissions:
       contents: read
