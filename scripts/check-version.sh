@@ -23,7 +23,7 @@ else
   FAILED=1
 fi
 
-if grep -q "^## ${crate}" "${ROOT}/CHANGELOG.md"; then
+if awk -v version="${crate}" '$1 == "##" && $2 == version { found = 1 } END { exit !found }' "${ROOT}/CHANGELOG.md"; then
   report "ok  " "the changelog has an entry for ${crate}"
 else
   report "FAIL" "the changelog has no entry for ${crate}"
@@ -32,10 +32,18 @@ fi
 
 # The lock file has to carry the crate's own version too, or a --locked build
 # in CI fails after a version bump that forgot it.
-if grep -A1 '^name = "rldyour-clipboardd"' "${ROOT}/daemon/Cargo.lock" | grep -q "\"${crate}\""; then
+if grep -A1 '^name = "rldyour-clipboardd"' "${ROOT}/daemon/Cargo.lock" | grep -Fxq "version = \"${crate}\""; then
   report "ok  " "Cargo.lock agrees"
 else
   report "FAIL" "Cargo.lock does not carry ${crate}"
+  FAILED=1
+fi
+
+# The locked Python test environment also carries the project version.
+if grep -A1 '^name = "rldyour-clipboard"$' "${ROOT}/python/uv.lock" | grep -Fxq "version = \"${crate}\""; then
+  report "ok  " "uv.lock agrees"
+else
+  report "FAIL" "uv.lock does not carry ${crate}"
   FAILED=1
 fi
 
