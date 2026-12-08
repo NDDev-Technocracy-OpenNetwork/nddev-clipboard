@@ -85,7 +85,8 @@ jobs:
           working-directory: daemon
           toolchains: ${{ runner.os == 'Windows' && 'rust,python' || 'rust,python,uv' }}
           rust-components: rustfmt,clippy
-          tools: ${{ runner.os == 'Linux' && 'cargo-deny' || '' }}
+          # The pinned installer supports the previous hosted manifest version.
+          tools: ${{ runner.os == 'Linux' && 'cargo-deny@0.22.1' || '' }}
       - name: Qualify the current platform
         id: project
         shell: bash
