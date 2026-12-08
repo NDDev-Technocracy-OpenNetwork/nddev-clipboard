@@ -17,7 +17,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'dev' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/promote.yml@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/promote.yml@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
     with:
       check-workflow: ci.yml
       artifacts: |

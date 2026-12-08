@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: Prepare source checks
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           managed: false
           working-directory: daemon
@@ -35,7 +35,7 @@ jobs:
           rust-components: rustfmt
           tools: shellcheck
       - name: Prepare the full-history secret checker
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/release-assets@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/release-assets@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           managed: false
           manifest: scripts/ci-tools.json
@@ -56,7 +56,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Complete source checks
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -76,24 +76,17 @@ jobs:
     permissions:
       contents: read
     steps:
-      # The released recipe entry point lacks the standard Intel macOS label.
-      # The documented prepare/complete frame keeps the same SDK/cache/lifecycle implementation.
+      # Keep the event-specific qualification and per-platform release artifacts together.
       - name: Prepare the native job
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           managed: false
           working-directory: daemon
           toolchains: ${{ runner.os == 'Windows' && 'rust,python' || 'rust,python,uv' }}
           rust-components: rustfmt,clippy
-      # The shared hosted manifest does not include cargo-deny.
-      - name: Install the Linux advisory checker
-        if: runner.os == 'Linux'
-        uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # v2.90.10
-        with:
-          tool: cargo-deny
-          checksum: true
-          fallback: none
+          # The pinned installer supports the previous hosted manifest version.
+          tools: ${{ runner.os == 'Linux' && 'cargo-deny@0.22.1' || '' }}
       - name: Qualify the current platform
         id: project
         shell: bash
@@ -105,7 +98,7 @@ jobs:
           if [ "$EVENT" = pull_request ]; then just test; else just verify-native; fi
       - name: Complete the native job
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -130,7 +123,7 @@ jobs:
     steps:
       - name: Prepare the minimum-compiler job
         id: setup
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/prepare@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           managed: false
           working-directory: daemon
@@ -147,7 +140,7 @@ jobs:
           just check-minimum-rust
       - name: Complete the minimum-compiler check
         if: always()
-        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+        uses: NDDev-Technocracy-OpenNetwork/nddev-ci/actions/complete@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
         with:
           status: ${{ job.status }}
           project-outcome: ${{ steps.project.outcome }}
@@ -159,6 +152,6 @@ jobs:
   merge-stops:
     with:
       mode: public-hosted
-    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@ea3848324ef742e989c85e48594fe49f6bc3adfb # v0.6.197
+    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@c698d585e499572ed6573aefa970b951b5548169 # v0.6.213
     permissions:
       contents: read
